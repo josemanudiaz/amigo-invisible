@@ -860,6 +860,78 @@
         .final-lista .para { text-align: left; color: var(--oro-claro); }
         @keyframes entrar { to { opacity: 1; transform: none; } }
 
+        /* ---------- Listas de deseos ---------- */
+        .deseos {
+            margin-top: 1.4rem;
+            padding: 1rem;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, .18), rgba(34, 197, 94, .14));
+            border: 1px solid rgba(125, 211, 252, .4);
+            text-align: center;
+        }
+        .deseos-titulo { font-family: "Mountains of Christmas", cursive; font-size: 1.6rem; color: #bae6fd; margin: 0 0 .2rem; }
+        .deseos > p { margin: 0 0 .8rem; font-size: .88rem; color: var(--texto-suave); line-height: 1.4; }
+        .deseos .btn-copiar { margin-top: 0; }
+        .deseos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: .45rem;
+            margin-top: .9rem;
+        }
+        .deseo-chip {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, .18);
+            background: rgba(0, 0, 0, .22);
+            color: var(--texto);
+            border-radius: 12px;
+            padding: .55rem .5rem;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: .88rem;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .deseo-chip small { display: block; font-weight: 700; font-size: .72rem; color: #7dd3fc; margin-top: .15rem; }
+        .deseo-chip.vacia small { color: var(--texto-suave); opacity: .8; }
+        .deseo-chip:active { transform: scale(.97); }
+
+        .postal .icono-grande { font-size: 2.4rem; }
+        .ideas { list-style: none; padding: 0; margin: .9rem 0 0; display: grid; gap: .45rem; text-align: left; }
+        .ideas li {
+            display: flex;
+            gap: .5rem;
+            padding: .6rem .7rem;
+            border-radius: 12px;
+            background: #fef3c7;
+            border: 1px dashed #f59e0b;
+            font-weight: 700;
+            font-size: .95rem;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+        .ideas a { color: #b91c1c; font-weight: 900; }
+        .postal .vacia-txt { margin-top: .8rem; }
+        .postal label { display: block; text-align: left; font-weight: 900; font-size: .85rem; color: #78350f; margin: .8rem 0 .3rem; }
+        .campo-claro {
+            width: 100%;
+            padding: .65rem .75rem;
+            border-radius: 10px;
+            border: 1.5px solid #e7c995;
+            background: #fff;
+            color: #3f1d0b;
+            font-family: inherit;
+            font-size: .95rem;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: .4rem;
+        }
+        .campo-claro:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
+        .postal .error-claro { margin-top: .6rem; color: #b91c1c; font-weight: 800; font-size: .88rem; }
+        .postal form, form.postal { margin: 0; }
+        #modal-editar .postal { max-height: 92vh; overflow-y: auto; }
+        .pista-lista { font-size: .85rem; font-weight: 800; color: #7dd3fc; margin-top: .2rem; }
+
         .pie {
             margin-top: 1.4rem;
             font-size: .78rem;
@@ -966,6 +1038,7 @@
             <div class="resultado">
                 <div class="resultado-intro">🎅 Te ha tocado regalar a…</div>
                 <div class="nombre-tocado" id="resultado"></div>
+                <div class="pista-lista">📝 Luego mira su lista de deseos para inspirarte</div>
             </div>
             <div id="regalo-grande"></div>
             <div class="cuenta">
@@ -976,6 +1049,39 @@
                 <div>¡Memorízalo!<br>Se cerrará solo</div>
             </div>
         </div>
+    </div>
+
+    <!-- Ver una lista de deseos -->
+    <div class="overlay" id="modal-lista" role="dialog" aria-modal="true" aria-labelledby="lista-titulo">
+        <div class="postal">
+            <div class="icono-grande">📝</div>
+            <h2 id="lista-titulo">Lista de <span id="lista-nombre"></span></h2>
+            <ul class="ideas" id="lista-ideas"></ul>
+            <p class="vacia-txt" id="lista-vacia">Todavía no ha escrito su lista. ¡Vuelve a mirar más adelante! 🎄</p>
+            <div class="postal-acciones">
+                <button class="btn btn-cancelar" onclick="document.getElementById('modal-lista').classList.remove('visible')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escribir mi lista de deseos -->
+    <div class="overlay" id="modal-editar" role="dialog" aria-modal="true" aria-labelledby="editar-titulo">
+        <form class="postal" id="form-deseos" autocomplete="off">
+            <div class="icono-grande">✏️</div>
+            <h2 id="editar-titulo">Mi lista de deseos</h2>
+            <p>Escribe hasta 5 ideas de regalo. Las verá quien te regala (y el resto de participantes).</p>
+            <label for="ed-nombre">¿Quién eres?</label>
+            <select class="campo-claro" id="ed-nombre"></select>
+            <label>Tus ideas</label>
+            <div id="ed-ideas"></div>
+            <label for="ed-clave" id="ed-clave-label">🔑 Clave</label>
+            <input class="campo-claro" id="ed-clave" type="password" placeholder="Clave" required>
+            <div class="error-claro" id="ed-error"></div>
+            <div class="postal-acciones">
+                <button type="button" class="btn btn-cancelar" onclick="document.getElementById('modal-editar').classList.remove('visible')">Cancelar</button>
+                <button type="submit" class="btn btn-abrir" id="ed-guardar">💾 Guardar</button>
+            </div>
+        </form>
     </div>
 
     <!-- Revelación final -->
@@ -1441,10 +1547,19 @@
                 li.innerHTML = `
                     <span class="nombre"></span>
                     <span class="estado-chip ${p.visto_en ? 'si' : 'no'}">${p.visto_en ? '✓ ' + escaparHTML(fmtCorta.format(new Date(p.visto_en))) : '⏳ pendiente'}</span>
-                    ${p.visto_en ? '<button class="btn-mini">↺ Reabrir</button>' : ''}
+                    <span class="estado-chip no" title="Ideas en su lista">📝 ${p.ideas || 0}</span>
+                    ${p.lista_protegida ? '<button class="btn-mini" data-accion="clave" title="Quitar la clave de su lista">🔑</button>' : ''}
+                    ${p.visto_en ? '<button class="btn-mini" data-accion="reabrir">↺ Reabrir</button>' : ''}
                 `;
                 li.querySelector('.nombre').textContent = p.nombre;
-                const btn = li.querySelector('button');
+                const btnClave = li.querySelector('[data-accion="clave"]');
+                if (btnClave) btnClave.onclick = async () => {
+                    if (!confirm(`¿Quitar la clave de la lista de ${p.nombre}? Podrá crear una nueva al guardarla.`)) return;
+                    btnClave.disabled = true;
+                    try { await rpcAdmin('admin_quitar_clave', { p_sorteo: s.id, p_nombre: p.nombre }); cargarSorteosAdmin(); }
+                    catch (err) { if (err.message !== '__PIN__') { alert('Error: ' + err.message); btnClave.disabled = false; } }
+                };
+                const btn = li.querySelector('[data-accion="reabrir"]');
                 if (btn) btn.onclick = async () => {
                     if (!confirm(`¿Reabrir el regalo de ${p.nombre}? Podrá volver a verlo una vez.`)) return;
                     btn.disabled = true;
@@ -1545,10 +1660,18 @@
                         <div class="progreso-pista"><div class="progreso-barra" id="progreso-barra"></div></div>
                     </div>
                     <div class="regalos" id="regalos"></div>
+                    <section class="deseos">
+                        <div class="deseos-titulo">📝 Listas de deseos</div>
+                        <p>¿Ya sabes a quién regalas? Mira su lista para inspirarte.<br>Y escribe la tuya para dar pistas a quien te regala.</p>
+                        <button class="btn btn-copiar" id="btn-mi-lista">✏️ Escribir mi lista</button>
+                        <div class="deseos-grid" id="deseos-grid"></div>
+                    </section>
                     <div id="zona-revelacion"></div>
                     ${htmlNormas(filas[0].reglas || {})}
                 `;
                 pintarRevelacion(filas[0].revelado);
+                document.getElementById('btn-mi-lista').onclick = abrirEditor;
+                cargarDeseos();
                 const grid = document.getElementById('regalos');
 
                 filas.forEach(({ nombre, visto }, i) => {
@@ -1575,6 +1698,7 @@
                 (filas || []).forEach(({ nombre, visto }) => marcarBoton(nombre, visto));
                 pintarProgreso();
                 if (filas && filas[0]) pintarRevelacion(filas[0].revelado);
+                cargarDeseos();
             } catch { /* sin conexión: se mantiene lo que hay */ }
         }
 
@@ -1630,6 +1754,135 @@
 
         function cerrarConfirmacion() {
             document.getElementById('modal-confirm').classList.remove('visible');
+        }
+
+        /* ---------- Listas de deseos ---------- */
+
+        let listas = [];
+
+        async function cargarDeseos() {
+            try {
+                listas = await rpc('listas_deseos', { p_sorteo: sorteoId }) || [];
+            } catch { return; }
+            const grid = document.getElementById('deseos-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            listas.forEach(l => {
+                const n = (l.ideas || []).length;
+                const b = document.createElement('button');
+                b.className = 'deseo-chip' + (n ? '' : ' vacia');
+                b.innerHTML = '<span></span><small></small>';
+                b.querySelector('span').textContent = l.nombre;
+                b.querySelector('small').textContent = n ? `📝 ${n} ${n === 1 ? 'idea' : 'ideas'}` : 'sin lista aún';
+                b.onclick = () => verLista(l.nombre);
+                grid.appendChild(b);
+            });
+        }
+
+        // Pinta el texto de una idea convirtiendo las URL en enlaces seguros
+        function pintarIdea(li, texto) {
+            const partes = texto.split(/(https?:\/\/[^\s]+)/g);
+            partes.forEach(parte => {
+                if (/^https?:\/\//.test(parte)) {
+                    let dominio = parte;
+                    try { dominio = new URL(parte).hostname.replace(/^www\./, ''); } catch { }
+                    const a = document.createElement('a');
+                    a.href = parte;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.textContent = '🔗 ' + dominio;
+                    li.appendChild(a);
+                } else if (parte) {
+                    li.appendChild(document.createTextNode(parte));
+                }
+            });
+        }
+
+        function verLista(nombre) {
+            const l = listas.find(x => x.nombre === nombre) || { ideas: [] };
+            document.getElementById('lista-nombre').textContent = nombre;
+            const ul = document.getElementById('lista-ideas');
+            ul.innerHTML = '';
+            (l.ideas || []).forEach((idea, i) => {
+                const li = document.createElement('li');
+                li.appendChild(document.createTextNode(['🎁', '⭐', '🎄', '🧸', '🎀'][i % 5] + ' '));
+                const span = document.createElement('span');
+                pintarIdea(span, idea);
+                li.appendChild(span);
+                ul.appendChild(li);
+            });
+            document.getElementById('lista-vacia').style.display = (l.ideas || []).length ? 'none' : 'block';
+            document.getElementById('modal-lista').classList.add('visible');
+        }
+
+        function abrirEditor() {
+            const sel = document.getElementById('ed-nombre');
+            sel.innerHTML = '<option value="">— Elige tu nombre —</option>';
+            listas.forEach(l => {
+                const o = document.createElement('option');
+                o.value = l.nombre;
+                o.textContent = l.nombre;
+                sel.appendChild(o);
+            });
+            sel.onchange = rellenarEditor;
+            document.getElementById('ed-error').textContent = '';
+            rellenarEditor();
+            document.getElementById('form-deseos').onsubmit = guardarLista;
+            document.getElementById('modal-editar').classList.add('visible');
+        }
+
+        function rellenarEditor() {
+            const nombre = document.getElementById('ed-nombre').value;
+            const l = listas.find(x => x.nombre === nombre) || { ideas: [], protegida: false };
+            const cont = document.getElementById('ed-ideas');
+            cont.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const inp = document.createElement('input');
+                inp.className = 'campo-claro';
+                inp.maxLength = 200;
+                inp.placeholder = ['Ej.: Un puzzle de dinosaurios', 'Ej.: Libro de Harry Potter', 'Ej.: Pinturas de colores', 'Puedes pegar un enlace', 'Otra idea'][i];
+                inp.value = (l.ideas || [])[i] || '';
+                inp.disabled = !nombre;
+                cont.appendChild(inp);
+            }
+            document.getElementById('ed-clave').value = '';
+            document.getElementById('ed-clave').disabled = !nombre;
+            document.getElementById('ed-clave-label').textContent = l.protegida
+                ? '🔑 Escribe tu clave para cambiar tu lista'
+                : '🔑 Inventa una clave (mín. 4 caracteres). Te la pediremos para cambiar tu lista';
+        }
+
+        async function guardarLista(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('ed-nombre').value;
+            const err = document.getElementById('ed-error');
+            const btn = document.getElementById('ed-guardar');
+            if (!nombre) { err.textContent = 'Elige primero tu nombre.'; return; }
+            const ideas = [...document.querySelectorAll('#ed-ideas input')].map(i => i.value.trim()).filter(Boolean);
+            const clave = document.getElementById('ed-clave').value;
+            btn.disabled = true;
+            btn.textContent = '⏳';
+            try {
+                const r = await rpc('guardar_deseos', { p_sorteo: sorteoId, p_nombre: nombre, p_ideas: ideas, p_clave: clave });
+                if (r && r.error) {
+                    err.textContent = {
+                        CLAVE_CORTA: 'La clave debe tener al menos 4 caracteres.',
+                        CLAVE_INCORRECTA: 'Clave incorrecta. Si la has olvidado, pide al organizador que la quite.',
+                        BLOQUEADO: 'Demasiados intentos. Espera 15 minutos.',
+                        NO_EXISTE: 'Ese nombre no está en el sorteo.'
+                    }[r.error] || r.error;
+                    return;
+                }
+                document.getElementById('modal-editar').classList.remove('visible');
+                await cargarDeseos();
+                confeti();
+                campanitas(.5);
+            } catch (ex) {
+                err.textContent = 'No se pudo guardar (' + ex.message + ').';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Guardar';
+            }
         }
 
         /* ---------- Revelación final ---------- */
